@@ -684,8 +684,12 @@ section {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform var(--transition-smooth);
+}
+
+.project-img.loaded {
     opacity: 0.9;
-    transition: var(--transition-smooth);
 }
 
 .project-overlay-details {
@@ -716,7 +720,7 @@ section {
     transition: var(--transition-smooth);
 }
 
-.project-card:hover .project-img {
+.project-card:hover .project-img.loaded {
     transform: scale(1.04);
     opacity: 0.7;
 }

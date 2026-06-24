@@ -71,6 +71,51 @@ document.addEventListener('DOMContentLoaded', () => {
         revealObserver.observe(element);
     });
 
+    // ==========================================================================
+    // 4. LAZY LOADING & PERFORMANCE OPTIMIZATION FOR VIDEOS
+    // ==========================================================================
+    const previewVideos = document.querySelectorAll('.project-media video[data-src]');
+
+    const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const video = entry.target;
+            if (entry.isIntersecting) {
+                // Load video source if not set
+                if (!video.src) {
+                    video.src = video.dataset.src;
+                    video.load();
+                }
+                
+                // Play the video and catch potential browser auto-play blocks
+                video.play().catch(err => {
+                    console.log("Video playback auto-play was prevented:", err);
+                });
+            } else {
+                // Pause when scrolled out of view to save resource
+                if (video.src) {
+                    video.pause();
+                }
+            }
+        });
+    }, {
+        root: null, // viewport
+        threshold: 0.05, // trigger when 5% visible
+        rootMargin: '200px 0px' // buffer to load video before it enters viewport
+    });
+
+    previewVideos.forEach(video => {
+        videoObserver.observe(video);
+        
+        // Add loaded state to trigger fade-in animation
+        video.addEventListener('loadeddata', () => {
+            video.classList.add('loaded');
+        });
+        
+        video.addEventListener('playing', () => {
+            video.classList.add('loaded');
+        });
+    });
+
 
     // ==========================================================================
     // 5. CINEMATIC VIDEO PLAYER MODAL
